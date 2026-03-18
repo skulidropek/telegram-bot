@@ -104,6 +104,8 @@ Scripts to work with telegram
    - `data/{chat_username}/users.json`
    - `data/{chat_username}/users.csv`
 
+   Full guide: [docs/chat-users.md](docs/chat-users.md)
+
    Note: for broadcast channels, Telegram may only return the full subscriber list if your account has sufficient access. Otherwise the script can only recover users visible from messages and metadata.
 
 3. If any required values are missing in `.env`, the script will prompt you interactively.
