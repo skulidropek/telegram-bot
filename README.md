@@ -18,7 +18,7 @@ Scripts to work with telegram
 - Handles Telegram nicknames/usernames in export (not just numeric IDs)
 - Dates are formatted as `YYYY-MM-DD HH:mm:ss` (ISO-like, human readable)
 - Handles Telegram client TIMEOUT errors gracefully
-- Uses top-level await (no main function)
+- Exports reusable helpers for tests while keeping CLI entrypoints simple
 - Compatible with Node.js ESM (.mjs)
 
 ## How to Get Your Telegram API ID and API Hash
@@ -39,6 +39,8 @@ Scripts to work with telegram
      TELEGRAM_PHONE=+1234567890
      TELEGRAM_CHAT_USERNAME=@yourusername
      TELEGRAM_CHAT_ID=
+     TELEGRAM_INCLUDE_ABOUT=0
+     TELEGRAM_PARTICIPANTS_LIMIT=0
      ```
    - Or, enter them manually when prompted by the script.
 
@@ -51,9 +53,11 @@ Scripts to work with telegram
    TELEGRAM_PHONE=+1234567890
    TELEGRAM_CHAT_USERNAME=@your_chat_username
    TELEGRAM_CHAT_ID=
+   TELEGRAM_INCLUDE_ABOUT=0
    TELEGRAM_GAP_HOURS=4
    TELEGRAM_MAX_LINES=1500
    TELEGRAM_MAX_GREETINGS=0
+   TELEGRAM_PARTICIPANTS_LIMIT=0
    ```
 2. Run one of the available scripts:
 
@@ -80,7 +84,7 @@ Scripts to work with telegram
    ```zsh
    bun chat-users.mjs
    ```
-   Searches for chats by name (fuzzy matching). If multiple chats match, you'll be prompted to use a more specific query. Collects users from:
+   Accepts `@username`, numeric ID, `t.me/...`, and `web.telegram.org/...` links. If direct resolution fails, falls back to fuzzy search across your dialogs. With `--with-about` or `TELEGRAM_INCLUDE_ABOUT=1`, it enriches records with user bio/about and exports both JSON and CSV. Collects users from:
    - Message authors
    - User joined/left/added/removed events
    - Forwarded message sources
@@ -88,6 +92,19 @@ Scripts to work with telegram
    - Shared contacts
 
    Saves users list to `data/{chat_username}/users.json`.
+
+   Examples:
+   ```zsh
+   TELEGRAM_CHAT_USERNAME=@your_channel bun chat-users.mjs
+   bun chat-users.mjs --chat https://web.telegram.org/k/#@your_channel
+   bun chat-users.mjs --chat https://web.telegram.org/k/#@your_channel --with-about
+   ```
+
+   Outputs:
+   - `data/{chat_username}/users.json`
+   - `data/{chat_username}/users.csv`
+
+   Note: for broadcast channels, Telegram may only return the full subscriber list if your account has sufficient access. Otherwise the script can only recover users visible from messages and metadata.
 
 3. If any required values are missing in `.env`, the script will prompt you interactively.
 
